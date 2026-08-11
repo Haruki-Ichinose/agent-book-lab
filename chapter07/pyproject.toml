@@ -1,0 +1,31 @@
+[project]
+# 第7章だけルートと別環境にします。
+# 原本が指定する ragas==0.1.14 は pydantic v1 前提で書かれており、他章が使う
+# langchain-core 0.3系（pydantic v2）の Document を継承するとフィールド宣言が
+# 実フィールドに変換されず、埋め込みジョブが1件も投入されないまま失敗します。
+# 原本も第7章にだけ langchain-core==0.2.30 を指定しているため、それに従います。
+name = "agent-book-lab-chapter07"
+version = "0.1.0"
+description = "Isolated environment for chapter 7 (Ragas requires the langchain 0.2 line)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "chromadb==0.5.3",
+    "gitpython==3.1.43",
+    "ipykernel>=6.29,<7",
+    "ipywidgets>=8.1,<9",
+    "jupyterlab>=4.2,<5",
+    "langchain-chroma==0.1.2",
+    "langchain-community==0.2.12",
+    "langchain-core==0.2.30",
+    "langchain-openai==0.1.21",
+    "langchain-text-splitters==0.2.2",
+    "nbconvert>=7.16,<8",
+    "nest-asyncio==1.6.0",
+    "numpy==1.26.4",
+    "pydantic==2.10.6",
+    "python-dotenv==1.0.1",
+    "ragas==0.1.14",
+]
+
+[tool.uv]
+package = false

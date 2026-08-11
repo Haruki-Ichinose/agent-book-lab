@@ -16,7 +16,7 @@ chapterXX/
 └── NOTES.md        # 学んだこと、原本との差、実行状況
 ```
 
-現在、第2〜6章は全セルがエラーなしで実行できます。
+現在、第2〜7章は全セルがエラーなしで実行できます。
 
 ## Setup
 
@@ -30,8 +30,9 @@ cp .env.example .env
 
 `.env`へAPIキーを設定します（`.env`はGit管理対象外）。
 `TAVILY_API_KEY`は第5章以降、`COHERE_API_KEY`は第6章のRerankで必要です。
-LangSmithは任意で、`LANGSMITH_API_KEY`が空ならトレースを無効にして実行します。
-`LANGSMITH_ENDPOINT`はワークスペースのリージョンに合わせます。
+LangSmithは第2〜6章では任意で、`LANGSMITH_API_KEY`が空ならトレースを無効にして実行します。
+ただし**第7章はLangSmithが必須**です（Datasetの作成と評価がAPIを使うため）。
+`LANGSMITH_ENDPOINT`はワークスペースのリージョンに合わせます。鍵と不一致だと403になります。
 
 Notebookの冒頭では`.env`の読み込みを共通化しています。
 
@@ -65,5 +66,20 @@ uv run pytest
 
 ## Dependency policy
 
-ルートの`pyproject.toml`と`uv.lock`で全章の依存関係を共有します。
+ルートの`pyproject.toml`と`uv.lock`で依存関係を共有します。
 Notebook内では`pip install`を実行しません。
+
+例外は第7章です。`ragas==0.1.14`がpydantic v1前提で書かれており、
+他章のlangchain-core 0.3系では実行時に壊れるため、原本の版指定に従って別環境を持ちます。
+理由の詳細は[chapter07/NOTES.md](chapter07/NOTES.md)にあります。
+
+```bash
+uv sync --project chapter07
+```
+
+**第7章はその環境からJupyterを起動してください。** ルートの環境で開くと、
+分離した意味がなくなりRagasが失敗します。
+
+```bash
+uv run --project chapter07 jupyter lab
+```
