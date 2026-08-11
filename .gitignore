@@ -11,3 +11,6 @@ __pycache__/
 chroma/
 *.db
 tmp/
+
+# 書籍の配布コード・原本（参照専用、Git管理外）
+references/

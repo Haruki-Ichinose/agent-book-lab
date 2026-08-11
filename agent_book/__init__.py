@@ -1,5 +1,5 @@
-"""Shared helpers for the local agent-book exercises."""
+"""Shared helpers for the agent-book exercises."""
 
-from .models import create_chat_model
+from .env import load_env
 
-__all__ = ["create_chat_model"]
+__all__ = ["load_env"]

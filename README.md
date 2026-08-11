@@ -1,75 +1,65 @@
 # agent-book-lab
 
-『LangChainとLangGraphによるRAG・AIエージェント［実践］入門』を教材として、
-クラウドAPIを使ったLangChain、LangGraph、RAG、AIエージェントを自分で実装しながら学ぶための
-個人用リポジトリです。
+『LangChainとLangGraphによるRAG・AIエージェント［実践］入門』を教材に、
+LangChain・LangGraph・RAG・AIエージェントをクラウドAPIで学ぶための個人用リポジトリです。
 
-このリポジトリには書籍の配布コードや原本Notebookを含めません。
-原本はGit管理外の参照資料として保管し、内容を理解したうえで演習をゼロから実装します。
+書籍の配布コードは含めません。原本は`references/`へGit管理外で保管しています。
 
-## 現在地
+## 方針
 
-- [x] Python 3.11とuvによる実行環境
-- [x] OpenAI／Tavily／LangSmith用の環境変数
-- [x] 第2〜5章のクラウドAPI版Notebook
-- [ ] APIキー設定後の全セル実行
-
-## 学習の進め方
-
-各章では、自分で作るNotebookと学習記録を管理します。
+各章のNotebookは原本のコードと実行順に忠実な移植です。
+原本のままでは動かない箇所だけを変更し、理由を各章の`NOTES.md`へ記録します。
 
 ```text
 chapterXX/
-├── notebook.ipynb  # 自分で実装するハンズオン
-└── NOTES.md        # 学んだこと、失敗、モデル比較
+├── notebook.ipynb  # 原本に忠実な移植
+└── NOTES.md        # 学んだこと、原本との差、実行状況
 ```
 
-```text
-書籍と原本を読む
-  ↓
-目的とAPIを整理する
-  ↓
-自分で実装する
-  ↓
-クラウドAPIで検証する
-  ↓
-NOTES.mdへ記録する
-```
+現在、第2〜6章は全セルがエラーなしで実行できます。
 
 ## Setup
 
 ```bash
 uv sync
+```
+
+```bash
 cp .env.example .env
 ```
 
-`.env`へ利用するサービスのAPIキーを設定します。`.env`はGit管理対象外です。
+`.env`へAPIキーを設定します（`.env`はGit管理対象外）。
+`TAVILY_API_KEY`は第5章以降、`COHERE_API_KEY`は第6章のRerankで必要です。
+LangSmithは任意で、`LANGSMITH_API_KEY`が空ならトレースを無効にして実行します。
+`LANGSMITH_ENDPOINT`はワークスペースのリージョンに合わせます。
 
-```dotenv
-OPENAI_API_KEY=
-TAVILY_API_KEY=
-LANGSMITH_API_KEY=
-```
-
-LangSmithは任意です。`LANGSMITH_API_KEY`が空の場合、Notebookはトレースを無効にして実行します。
-
-## Cloud models
-
-| 役割 | 環境変数 | 現在のモデル |
-|---|---|---|
-| チャット | `OPENAI_CHAT_MODEL` | `gpt-4o-mini` |
-| RAGの埋め込み | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` |
+Notebookの冒頭では`.env`の読み込みを共通化しています。
 
 ```python
-from agent_book.models import create_chat_model
+from agent_book import load_env
 
-model = create_chat_model()
+repo_root = load_env()
+```
+
+## 実行結果はコミットしない
+
+出力にはAPIキー、トレースURL、ローカルパスが混入し得るため、
+`nbstripout`のGitフィルタでコミット時に除去します。作業ツリーの出力は残ります。
+学習の記録は各章の`NOTES.md`に残します。
+
+クローン直後に一度だけ設定してください。
+
+```bash
+uv run nbstripout --install --attributes .gitattributes
 ```
 
 ## Checks
 
 ```bash
 uv run ruff check .
+```
+
+```bash
 uv run pytest
 ```
 

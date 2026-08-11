@@ -1,8 +1,5 @@
 # Chapter 04 Notes
 
-> 以下の実行結果は、クラウドAPIへ移行する前に行ったLM Studio検証の記録です。
-> 現在のNotebookは原本準拠のOpenAI API版へ戻しており、APIキー設定後に再実行します。
-
 ## 目標
 
 - LangChainのLLMとChat modelを使い分ける
@@ -17,54 +14,50 @@
 - `OpenAI`のLLMインターフェースは文字列を返し、`ChatOpenAI`はmessage履歴を扱う。
 - `PromptTemplate`は文字列、`ChatPromptTemplate`はrole付きmessageを生成する。
 - `MessagesPlaceholder`を使うと、会話履歴をPromptへ差し込める。
-- `PydanticOutputParser`とJSON Schemaのどちらでも、モデル出力を`Recipe`へ変換できた。
-- LCELの`|`でPrompt、Model、Output parserを順番に接続できた。
-- GitLoaderで2文書を読み、Embedding、Chroma、Retriever、RAG Chainまで接続できた。
 
 ## 実装上の判断
 
 - 原本の73セルと実行順を維持する。
-- Colab Secretsの代わりにルートの`.env`を使用する。
+- Colab Secretsの代わりに`agent_book.load_env()`でルートの`.env`を読む。
+- LangSmithのトレースは`load_env()`が`LANGSMITH_API_KEY`の有無で切り替える。
+  原本のLangSmith設定セルは、その状態を確認するだけのセルに置き換えた。
 - Notebook内では`pip install`せず、`pyproject.toml`と`uv.lock`の環境を使用する。
-- LangSmithはAPIキーと明示的な有効化がある場合だけ使用する。
-- Vision用画像は`chapter04/assets/cover.jpg`をBase64 Data URLへ変換する。
-- 原本の`json_object`は現在のLM Studioで受け付けられないため、JSON Schemaを使用する。
-- 原本の`.mdx`文書は現行LangChainリポジトリに存在しないため、S3 Document loaderの
-  Python実装2ファイルだけをRAGデータとして使用する。
-- EmbeddingはLM Studioの`LM_STUDIO_EMBEDDING_MODEL`を使用する。
+- Vision用の画像は原本と同じリモートURLを参照する。
 
-## fastモデルで動いた機能
+## 原本との差
 
-- LLMとChat model
-- Chat modelのストリーミング
-- PromptTemplate、ChatPromptTemplate、MessagesPlaceholder
-- ローカル画像を使ったVision
-- PydanticOutputParser、StrOutputParser
-- LCELによるChain
-- JSON Schemaによる構造化出力
-- `with_structured_output`のJSON Schema方式
-- GitLoader、CharacterTextSplitter
-- EmbeddingGemmaによる768次元のEmbedding
-- Chromaの類似検索
-- Retrieverを組み込んだRAG Chain
+- **Document loaderの対象を変更した。** 原本はLangChainリポジトリの`.mdx`文書を
+  読み込むが、ドキュメントは`langchain-ai/docs`へ移管され、現在のlangchain本体に
+  `.mdx`は1件も存在しない（実測: master 3,029ファイル中0件）。
+  移管先にもS3 Document loaderの解説は無いため、原本の質問
+  「AWSのS3からデータを読み込むためのDocument loaderはありますか？」を成立させるよう、
+  `s3_directory.py`と`s3_file.py`の実装2ファイルを対象にした。
+- **cloneの方法を変更した。** 原本は`GitLoader`に`clone_url`を渡して全履歴を
+  cloneするが重いため、`--depth 1 --filter=blob:none --sparse`で必要なディレクトリ
+  だけを取得し、`GitLoader`には`repo_path`だけを渡す（実測: 2.1秒 / 3.1MB）。
+- clone先は`tmp/langchain`。`tmp/`は`.gitignore`済み。
 
-## 原本との差と観察
+## 実行状況
 
-- LangSmithは未設定のためトレースを送らず、Prompt Hubの例では同等のローカルPromptを使った。
-- `OpenAI`のLLMインターフェースでは「こんにちは」が反復された。Chat modelでは自然な応答になった。
-- 原本の`json_object`は現在のLM Studioで受け付けられないため、JSON Schemaを使用した。
-- `with_structured_output`の既定Function callingは、LangChain 0.2.0がオブジェクト形式の
-  `tool_choice`を送るためLM Studioで失敗した。`method="json_schema"`で同じ目的を実現した。
-- 現行LangChainリポジトリには原本対象の`.mdx`文書がないため、commit
-  `cdca311de2958e497cfd823a45ddb770d0ef94c0`のS3 loader実装2ファイルを使用した。
-- 2文書は2チャンクになり、Retrieverは`S3DirectoryLoader`と`S3FileLoader`を取得した。
-- 最終RAG回答は、S3用loaderとして上記2種類を文脈に基づいて回答した。
-
-## strongモデルとの比較
+未実行。APIキー設定後に全セルを実行して結果をここへ記録する。
+Document loaderは2文書を読み込むところまで動作を確認済み。
 
 ## 次に確認すること
 
 - LLMとChat modelで同じ入力を与え、応答品質とメタデータを比較する。
 - chunk sizeとRetrieverの`k`を変え、検索結果を比較する。
 - RAGの回答が文脈外の情報を加えていないか確認する。
-- strongモデルで構造化出力と最終RAG回答を比較する。
+- `with_structured_output`と`PydanticOutputParser`の出力を比較する。
+
+## 参考: LM Studio検証時の記録（2026-08-04以前）
+
+クラウドAPIへ移行する前に、ローカルのLM Studioで実行したときの記録です。
+現在のNotebookとは対応しません。
+
+- `OpenAI`のLLMインターフェースでは「こんにちは」が反復された。Chat modelでは自然な応答になった。
+- `PydanticOutputParser`とJSON Schemaのどちらでも、モデル出力を`Recipe`へ変換できた。
+- 原本の`json_object`をLM Studioが受け付けず、JSON Schemaを使った。
+- `with_structured_output`の既定Function callingは、LangChain 0.2.0がオブジェクト形式の
+  `tool_choice`を送るためLM Studioで失敗した。`method="json_schema"`で同じ目的を実現した。
+- EmbeddingにはLM Studioの`LM_STUDIO_EMBEDDING_MODEL`（EmbeddingGemma、768次元）を使った。
+- 2文書は2チャンクになり、Retrieverは`S3DirectoryLoader`と`S3FileLoader`を取得した。
