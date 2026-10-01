@@ -63,8 +63,3 @@ Notebook の出力セルは差分ノイズになるため commit しない。
 
 Ragas 用に**独立した環境**を持つ。他章と依存が衝突するため、
 第 7 章の依存を root の環境に混ぜない。
-
-## commit message
-
-`種別：日本語の説明`（コロンは**全角**）。Conventional Commits に準拠する。
-**Claude / Codex の署名 trailer（`Co-Authored-By` 等）は付けない。**
