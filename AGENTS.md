@@ -1,7 +1,7 @@
 # AGENTS.md
 
-このファイルは AI エージェント（Claude Code / Codex）がこの repository を扱うときの指針である。
-`CLAUDE.md` は本ファイルへのリダイレクトなので、**指針の追記・変更は本ファイルに対して行う。**
+このファイルは AI エージェント（Codex / Claude Code / Antigravity）がこの repository を扱うときの指針である。
+`CLAUDE.md` は置かない。**指針の追記・変更は本ファイルに対して行う。**
 
 ## 位置づけ
 
@@ -54,12 +54,27 @@ repo_root = load_env()
 
 ## 実行結果をコミットしない
 
-Notebook の出力セルは差分ノイズになるため commit しない。
-学んだことは `NOTES.md` にテキストで残す。
+Notebook の出力セルは差分ノイズや機密混入の原因になるため、`nbstripout` の Git フィルタでコミット時に除去する（クローン直後に一度だけ設定）。学んだことは `NOTES.md` にテキストで残す。
+
+```bash
+uv run nbstripout --install --attributes .gitattributes
+```
 
 `.chroma/` `chroma/` `*.db` `tmp/` も除外済み（ベクトルストアの実体は追跡しない）。
+
+## Checks
+
+```bash
+uv run ruff check .
+uv run pytest
+```
 
 ## 第 7 章について
 
 Ragas 用に**独立した環境**を持つ。他章と依存が衝突するため、
-第 7 章の依存を root の環境に混ぜない。
+第 7 章の依存を root の環境に混ぜず、専用プロジェクトで同期・起動する。
+
+```bash
+uv sync --project chapter07
+uv run --project chapter07 jupyter lab
+```
